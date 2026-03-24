@@ -5,9 +5,11 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
 migrate_working_dir/
 
 # IntelliJ related
@@ -32,7 +34,10 @@ migrate_working_dir/
 /build/
 firebase_options.dart
 firebase.json
+# Firebase config files (sensitive — do not commit)
 android/app/google-services.json
+ios/Runner/google-services.json
+ios/Runner/GoogleService-Info.plist
 
 
 # Symbolication related

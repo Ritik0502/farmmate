@@ -58,76 +58,58 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _checkLoginStatus() async {
-    User? user = FirebaseAuth.instance.currentUser; // Get logged-in user
-
-    if (user == null) {
-      // No user logged in, go directly to Welcome screen
-      Future.delayed(Duration.zero, () {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const welcome()),
-        );
-      });
-      return;
-    }
-
-    try {
-      // Fetch user role from Firestore
-      DocumentSnapshot userDoc = await FirebaseFirestore.instance
-          .collection("users")
-          .doc(user.uid)
+    await Future.delayed(const Duration(milliseconds: 1000)); // splash delay
+    if (!mounted) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      // User is already logged in — check their role from Firestore
+      final farmerDoc = await FirebaseFirestore.instance
+          .collection('CropMain')
+          .where('FarmerUID', isEqualTo: user.uid)
+          .limit(1)
           .get();
-
-      if (!userDoc.exists) {
-        // If user does not exist in Firestore, go to Welcome screen
-        Future.delayed(Duration.zero, () {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const welcome()),
-          );
-        });
-        return;
-      }
-
-      // Get user role
-      Map<String, dynamic>? userData =
-          userDoc.data() as Map<String, dynamic>? ?? {};
-      String? userType = userData['role'];
-
-      // Navigate to the correct screen based on role
-      Future.delayed(Duration.zero, () {
-        if (userType == "farmer") {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => FarmersMainHome()),
-          );
-        } else if (userType == "buyer") {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => BuyerMainHome()),
-          );
-        } else {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const welcome()),
-          );
-        }
-      });
-    } catch (e) {
-      print("Error fetching user data: $e");
-      Future.delayed(Duration.zero, () {
+      if (!mounted) return;
+      if (farmerDoc.docs.isNotEmpty) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const welcome()),
+          MaterialPageRoute(builder: (context) => const FarmersMainHome()),
         );
-      });
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const BuyerMainHome()),
+        );
+      }
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const welcome()),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: SizedBox(), // No loading bar, just an empty screen
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Text(
+              'FarmMate',
+              style: TextStyle(
+                fontSize: 32,
+                color: Color.fromRGBO(51, 114, 51, 1.0),
+                fontFamily: 'Poppins-SemiBold',
+              ),
+            ),
+            SizedBox(height: 20),
+            CircularProgressIndicator(
+              color: Color.fromRGBO(51, 114, 51, 1.0),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
